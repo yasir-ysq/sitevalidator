@@ -7,7 +7,6 @@ build
 .settings
 **/bin
 **/output
-.project
 **/gradle
 gradlew
 gradlew.bat
