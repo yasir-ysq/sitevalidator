@@ -1,43 +1,49 @@
 package com.cocacola.analytics.sitevalidator.dto;
 
 import java.io.File;
+import java.io.Serializable;
+import java.util.List;
 
-public class ValidateTagRequestDTO {
+public class ValidateTagRequestDTO implements Serializable {
 
-	private File siteURLFile;
-	private String siteURLs;
-	private String siteURLDelimiter;
+	private static final long serialVersionUID = 4113813931158243152L;
+	private File urlFile;
+	private String rawURLs;
+	private String urlDelimiter;
+	private List<String> urls;
 	private String responseFormat;
-
-	public File getSiteURLFile() {
-		return siteURLFile;
+	
+	public File getUrlFile() {
+		return urlFile;
 	}
-
-	public void setSiteURLFile(File siteURLFile) {
-		this.siteURLFile = siteURLFile;
+	public void setUrlFile(File urlFile) {
+		this.urlFile = urlFile;
 	}
-
-	public String getSiteURLs() {
-		return siteURLs;
+	public String getRawURLs() {
+		return rawURLs;
 	}
-
-	public void setSiteURLs(String siteURLs) {
-		this.siteURLs = siteURLs;
+	public void setRawURLs(String rawURLs) {
+		this.rawURLs = rawURLs;
 	}
-
-	public String getSiteURLDelimiter() {
-		return siteURLDelimiter;
+	public String getUrlDelimiter() {
+		return urlDelimiter;
 	}
-
-	public void setSiteURLDelimiter(String siteURLDelimiter) {
-		this.siteURLDelimiter = siteURLDelimiter;
+	public void setUrlDelimiter(String urlDelimiter) {
+		this.urlDelimiter = urlDelimiter;
 	}
-
+	public List<String> getUrls() {
+		return urls;
+	}
+	public void setUrls(List<String> urls) {
+		this.urls = urls;
+	}
 	public String getResponseFormat() {
 		return responseFormat;
 	}
-
 	public void setResponseFormat(String responseFormat) {
 		this.responseFormat = responseFormat;
 	}
+	
+	
+
 }

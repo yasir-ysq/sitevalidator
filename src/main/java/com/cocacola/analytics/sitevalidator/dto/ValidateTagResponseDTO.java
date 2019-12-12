@@ -5,7 +5,7 @@ import java.util.List;
 public class ValidateTagResponseDTO {
 
 	private String URL;
-	private String responseCode;
+	private Integer responseCode;
 	private Integer oneTrustTagCount;
 	private List<OneTrustTagDTO> oneTrustTags;
 	private Integer gtmTagCount;
@@ -19,11 +19,11 @@ public class ValidateTagResponseDTO {
 		URL = uRL;
 	}
 
-	public String getResponseCode() {
+	public Integer getResponseCode() {
 		return responseCode;
 	}
 
-	public void setResponseCode(String responseCode) {
+	public void setResponseCode(Integer responseCode) {
 		this.responseCode = responseCode;
 	}
 

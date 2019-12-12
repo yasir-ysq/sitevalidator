@@ -1,19 +1,13 @@
 package com.cocacola.analytics.sitevalidator.dto;
 
-public class GTMTagDTO {
+import java.io.Serializable;
 
-	private String gtmTagPresent;
+public class GTMTagDTO implements Serializable{
+
+	private static final long serialVersionUID = -1473783875643304081L;
 	private String gtmId;
 	private String gtmParentTag;
-	private String gtmTagFollowsOTTag;
-
-	public String getGtmTagPresent() {
-		return gtmTagPresent;
-	}
-
-	public void setGtmTagPresent(String gtmTagPresent) {
-		this.gtmTagPresent = gtmTagPresent;
-	}
+	private Boolean gtmTagFollowsOTTag;
 
 	public String getGtmId() {
 		return gtmId;
@@ -31,11 +25,11 @@ public class GTMTagDTO {
 		this.gtmParentTag = gtmParentTag;
 	}
 
-	public String getGtmTagFollowsOTTag() {
+	public Boolean getGtmTagFollowsOTTag() {
 		return gtmTagFollowsOTTag;
 	}
 
-	public void setGtmTagFollowsOTTag(String gtmTagFollowsOTTag) {
+	public void setGtmTagFollowsOTTag(Boolean gtmTagFollowsOTTag) {
 		this.gtmTagFollowsOTTag = gtmTagFollowsOTTag;
 	}
 
