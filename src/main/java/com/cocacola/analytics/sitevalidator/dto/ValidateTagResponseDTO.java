@@ -4,19 +4,19 @@ import java.util.List;
 
 public class ValidateTagResponseDTO {
 
-	private String URL;
+	private String url;
 	private Integer responseCode;
 	private Integer oneTrustTagCount;
 	private List<OneTrustTagDTO> oneTrustTags;
 	private Integer gtmTagCount;
 	private List<GTMTagDTO> gtmTags;
 
-	public String getURL() {
-		return URL;
+	public String getUrl() {
+		return url;
 	}
 
-	public void setURL(String uRL) {
-		URL = uRL;
+	public void setUrl(String uRL) {
+		url = uRL;
 	}
 
 	public Integer getResponseCode() {
