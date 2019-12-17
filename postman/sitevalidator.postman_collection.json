@@ -1,0 +1,216 @@
+{
+	"info": {
+		"_postman_id": "04ee64ab-9a4b-4e91-a7c5-784563bb583f",
+		"name": "sitevalidator",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "ping",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:8080/sitevalidator/api/validatetag/ping",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"sitevalidator",
+						"api",
+						"validatetag",
+						"ping"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "default",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/sitevalidator/api/validatetag?urls=https://www.llbean.com,https://www.gap.com&delimiter=,&responseFormat=json",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"sitevalidator",
+						"api",
+						"validatetag"
+					],
+					"query": [
+						{
+							"key": "urls",
+							"value": "https://www.llbean.com,https://www.gap.com"
+						},
+						{
+							"key": "delimiter",
+							"value": ","
+						},
+						{
+							"key": "responseFormat",
+							"value": "json"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "default 2",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"type": "text",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/sitevalidator/api/validatetag?urls=https://www.coca-cola.com, https://coca-cola.by,https://www.coca-cola.bg, https://www.coca-cola.gr,https://www.cocacola.be/cocacolalight/nl/home,https://www.coca-cola.ee/sprite/et/home,https://www.coke.hu/kinley/hu/home&delimiter=,&responseFormat=json",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"sitevalidator",
+						"api",
+						"validatetag"
+					],
+					"query": [
+						{
+							"key": "urls",
+							"value": "https://www.coca-cola.com, https://coca-cola.by,https://www.coca-cola.bg, https://www.coca-cola.gr,https://www.cocacola.be/cocacolalight/nl/home,https://www.coca-cola.ee/sprite/et/home,https://www.coke.hu/kinley/hu/home"
+						},
+						{
+							"key": "delimiter",
+							"value": ","
+						},
+						{
+							"key": "responseFormat",
+							"value": "json"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "file",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \n    \"siteURLs\": \"\",\n    \"siteURLDelimiter\": \",\",\n    \"responseFormat\": \"csv\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/sitevalidator/api/validatetag/file",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"sitevalidator",
+						"api",
+						"validatetag",
+						"file"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "default",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"name": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"urls\": [ \"https://www.coca-cola.com\", \"https://coca-cola.by\", \"https://www.coca-cola.bg\", \"https://www.coca-cola.gr\" ],\n    \"responseFormat\": \"json\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/sitevalidator/api/validatetag/",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"sitevalidator",
+						"api",
+						"validatetag",
+						""
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"protocolProfileBehavior": {}
+}

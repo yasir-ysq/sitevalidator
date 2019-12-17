@@ -34,13 +34,15 @@ public class SiteValidator {
 
 	static String INPUT_FILE_PATH = "src/main/resources/sites.txt";
 	static String OUTPUT_FILE_PATH = "output/export_%s.csv";
-	static String GTM_TAG_VALIDATE = "www.googletagmanager.com/gtm.js";
+	static String GTM_TAG_VALIDATE_1 = "www.googletagmanager.com/gtm.js";
+	static String GTM_TAG_VALIDATE_2 = "www.google-analytics.com/analytics.js";
 	static String GTM_REGEX = "GTM-\\w+";
 	static String ONE_TRUST_CDN_VALIDATE = "https://cdn.cookielaw.org/consent";
 	static String ONE_TRUST_NON_CDN_VALIDATE = "https://optanon.blob.core.windows.net/consent";
 	static String ONE_TRUST_GTM_VALIDATE = "OneTrustGroupsUpdated";
-	static String HEADER = "URL, Response Code, OT script, OT Source Type, OT parent tag, Duplictae OT script, Duplictae OT Source Type, Duplictae OT parent tag, GTM tag present, GMT ID, GTM parent tag, GTM tag follows OT tag, Duplicate GTM tag present, Duplicate GTM Tag Id, Duplicate GTM parent tag,GTM tag follows OT tag\n";
-
+	static String HEADER = "URL, Response Code, OT script, OT Source Type, OT parent tag, Duplictae OT script, Duplictae OT Source Type, Duplictae OT parent tag, GTM tag present, GMT ID, Anonymize IP, GTM parent tag, GTM tag follows OT tag, Duplicate GTM tag present, Duplicate GTM Tag Id, Duplicate GTM parent tag,GTM tag follows OT tag\n";
+	static String ANONYMIZE_IP_REGEX = "(?i)anonymize_?ip[^a-z]+(true|1|!0)";
+	
 	// Response code
 	static String URL_NOT_ACTIVE = "Error: URL not active. Please check URL";
 	static String RESPONSE_CODE_404 = "HTTP response status code: 404";
@@ -180,13 +182,24 @@ public class SiteValidator {
 		boolean gtmTagFound = false;
 		Elements allScriptTags = dom.getElementsByTag("script");
 		for (Element scriptTag : allScriptTags) {
-			if (scriptTag.data().contains(GTM_TAG_VALIDATE)) {
+			
+			String gtmscriptTagData = scriptTag.data();
+			if (gtmscriptTagData.contains(GTM_TAG_VALIDATE_1) || gtmscriptTagData.contains(GTM_TAG_VALIDATE_2)) {
 				gtmTagFound = true;
 				returnValue.append(", True");
 				Pattern pattern = Pattern.compile(GTM_REGEX);
-				Matcher matcher = pattern.matcher(scriptTag.data());
+				Matcher matcher = pattern.matcher(gtmscriptTagData);
 				if (matcher.find()) {
 					returnValue.append(", " + matcher.group());
+				}
+				
+				// See if anonymizeIP is turned on
+				pattern = Pattern.compile(ANONYMIZE_IP_REGEX);
+				matcher = pattern.matcher(gtmscriptTagData);
+				if (matcher.find()) {
+					returnValue.append(", True");
+				}else {
+					returnValue.append(", False");
 				}
 
 				// Parent tag name
@@ -207,7 +220,7 @@ public class SiteValidator {
 		}
 
 		if (!gtmTagFound) {
-			returnValue.append(", False, N/A, N/A");
+			returnValue.append(", False, N/A, N/A, N/A");
 		}
 
 		return returnValue.toString();
