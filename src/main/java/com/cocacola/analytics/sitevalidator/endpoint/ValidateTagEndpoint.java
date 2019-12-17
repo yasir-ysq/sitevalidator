@@ -18,8 +18,11 @@ import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
+import javax.ws.rs.core.Application;
+import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
+import javax.ws.rs.core.Response.ResponseBuilder;
 
 import org.jboss.resteasy.annotations.providers.multipart.MultipartForm;
 import org.jboss.resteasy.spi.ApplicationException;
@@ -30,6 +33,7 @@ import com.cocacola.analytics.sitevalidator.dto.ValidateTagRequestDTO;
 import com.cocacola.analytics.sitevalidator.dto.ValidateTagResponseDTO;
 import com.cocacola.analytics.sitevalidator.form.FileUploadForm;
 import com.cocacola.analytics.sitevalidator.service.ValidateTagService;
+import com.cocacola.analytics.sitevalidator.utility.Utility;
 
 @Path("/validatetag")
 @Produces(MediaType.APPLICATION_JSON)
@@ -46,8 +50,7 @@ public class ValidateTagEndpoint {
 	}
 
 	@GET
-	public Response validateTags(final @NotNull @QueryParam("urls") String urls,
-			final @NotNull @QueryParam("delimiter") String delimiter,
+	public Response validateTags(final @NotNull @QueryParam("urls") String urls, final @NotNull @QueryParam("delimiter") String delimiter,
 			final @NotNull @QueryParam("responseFormat") String responseFormat) {
 
 		ValidateTagRequestDTO validateTagRequestDTO = new ValidateTagRequestDTO();
@@ -55,22 +58,20 @@ public class ValidateTagEndpoint {
 		validateTagRequestDTO.setUrlDelimiter(delimiter);
 		validateTagRequestDTO.setResponseFormat(responseFormat);
 
-		List<ValidateTagResponseDTO> validateTagResponseDTOs = validateTagService
-				.validateTagsFromInputString(validateTagRequestDTO);
+		List<ValidateTagResponseDTO> validateTagResponseDTOs = validateTagService.validateTagsFromInputString(validateTagRequestDTO);
 
 		return Response.ok().entity(validateTagResponseDTOs).build();
 	}
 
 	@POST
 	public Response validateTags(ValidateTagRequestDTO validateTagRequestDTO) {
-		List<ValidateTagResponseDTO> validateTagResponseDTOs = validateTagService
-				.validateTagsFromInputString(validateTagRequestDTO);
+		List<ValidateTagResponseDTO> validateTagResponseDTOs = validateTagService.validateTagsFromInputString(validateTagRequestDTO);
 		return Response.ok().entity(validateTagResponseDTOs).build();
 	}
 
 	@POST
 	@Consumes(MediaType.MULTIPART_FORM_DATA)
-	@Path("/upload")
+	@Path("/file")
 	public Response validateTagsFromFile(@MultipartForm FileUploadForm form) {
 
 		String filePath = createFile(form);
@@ -78,8 +79,24 @@ public class ValidateTagEndpoint {
 
 		ValidateTagRequestDTO validateTagRequestDTO = new ValidateTagRequestDTO();
 		validateTagRequestDTO.setUrls(urls);
-		List<ValidateTagResponseDTO> validateTagResponseDTOs = validateTagService
-				.validateTagsFromInputString(validateTagRequestDTO);
+		List<ValidateTagResponseDTO> validateTagResponseDTOs = validateTagService.validateTagsFromInputString(validateTagRequestDTO);
+		
+		if (form.getDownloadFile()!=null && form.getDownloadFile()) {
+
+			ResponseBuilder responseBuilder = null;
+			// convert response into csv
+			if(form.getResponseFormat() != null && "csv".equals(form.getResponseFormat())) {
+				String csv = Utility.convertToCSV(validateTagResponseDTOs);
+				responseBuilder = Response.ok(csv);
+				responseBuilder.header(HttpHeaders.CONTENT_DISPOSITION, "attachment;filename=\"export.csv\"");
+			}else {
+				responseBuilder = Response.ok(validateTagResponseDTOs);
+				responseBuilder.header(HttpHeaders.CONTENT_DISPOSITION, "attachment;filename=\"export.json\"");
+			}
+			
+			return responseBuilder.build();
+		}
+		
 		return Response.ok().entity(validateTagResponseDTOs).build();
 	}
 

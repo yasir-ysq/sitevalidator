@@ -2,7 +2,7 @@ package com.cocacola.analytics.sitevalidator.dto;
 
 import java.util.List;
 
-public class ValidateTagResponseDTO {
+public class ValidateTagResponseDTO{
 
 	private String url;
 	private Integer responseCode;
@@ -58,5 +58,4 @@ public class ValidateTagResponseDTO {
 	public void setGtmTags(List<GTMTagDTO> gtmTags) {
 		this.gtmTags = gtmTags;
 	}
-
 }

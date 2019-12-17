@@ -41,4 +41,6 @@ public class GTMTagDTO implements Serializable {
 	public void setAnonymizeIP(Boolean anonymizeIP) {
 		this.anonymizeIP = anonymizeIP;
 	}
+
+	
 }

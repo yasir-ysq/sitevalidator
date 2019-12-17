@@ -9,6 +9,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -154,6 +155,11 @@ public class ValidateTagServiceImpl implements ValidateTagService {
 			List<GTMTagDTO> gtmTags = validateGTMTag(dom, validateTagResponseDTO);
 			validateTagResponseDTO.setGtmTagCount(gtmTags.size());
 			validateTagResponseDTO.setGtmTags(gtmTags);
+		}else {
+			validateTagResponseDTO.setOneTrustTagCount(0);
+			validateTagResponseDTO.setOneTrustTags(Collections.emptyList());
+			validateTagResponseDTO.setGtmTagCount(0);
+			validateTagResponseDTO.setGtmTags(Collections.emptyList());
 		}
 
 		return validateTagResponseDTO;
