@@ -49,7 +49,7 @@ public class SiteValidator {
 	static String RESPONSE_CODE_200 = "HTTP response status code: 200";
 	static String CERTIFICATE_NOT_VALID = "Error: Site certificate is not correct. SSLHandshakeError";
 	
-	public static void main(String[] args) {
+	public static void main1(String[] args) {
 
 		Instant start = Instant.now();
 		System.out.println("Crawler started....");
@@ -78,8 +78,8 @@ public class SiteValidator {
 
 		writeToFile(allSitesOutput.toString());
 		Instant finish = Instant.now();
-		float timeElapsed = (Duration.between(start, finish).toMillis()) /1000/60;
-		System.out.println("Crawler finished....Took time (minutes) : " + timeElapsed);
+		double timeElapsed = (double) Duration.between(start, finish).toMillis() /1000;
+		System.out.println("Crawler finished....Took time (seconds) : " + timeElapsed);
 
 	}
 

@@ -11,10 +11,12 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import javax.ejb.Asynchronous;
 import javax.ejb.Stateless;
 import javax.net.ssl.HostnameVerifier;
 import javax.net.ssl.HttpsURLConnection;
@@ -55,8 +57,8 @@ public class ValidateTagServiceImpl implements ValidateTagService {
 	public List<ValidateTagResponseDTO> validateTagsFromInputString(final ValidateTagRequestDTO validateTagRequestDTO) {
 
 		if (validateTagRequestDTO.getRawURLs() != null) {
-			validateTagRequestDTO.setUrls(Arrays.asList(Arrays.stream(validateTagRequestDTO.getRawURLs().split(","))
-					.map(String::trim).toArray(String[]::new)));
+			validateTagRequestDTO.setUrls(
+					Arrays.asList(Arrays.stream(validateTagRequestDTO.getRawURLs().split(",")).map(String::trim).toArray(String[]::new)));
 		}
 		List<ValidateTagResponseDTO> response = validateTags(validateTagRequestDTO);
 		return response;
@@ -71,26 +73,40 @@ public class ValidateTagServiceImpl implements ValidateTagService {
 
 		Instant start = Instant.now();
 		LOGGER.info("Crawler Started....");
+		List<String> urls = validateTagRequestDTO.getUrls();
 		List<ValidateTagResponseDTO> validateTagResponseDTOs = new ArrayList<ValidateTagResponseDTO>();
+		
+		int numThreads = Runtime.getRuntime().availableProcessors();
+		LOGGER.info("Available processors...." + numThreads);
+		ExecutorService executorService = Executors.newFixedThreadPool(numThreads);
+		
+		for (String url : urls) {
+			executorService.submit(() -> {
+				try {
+					enableSSLSocket();
+					ValidateTagResponseDTO validateTagResponseDTO = crawlURL(url);
+					// If site not found try different options
+					if (validateTagResponseDTO.getResponseCode().equals(HttpResponseStatusCode.URL_NOT_ACTIVE.getResponseCode())) {
+						validateTagResponseDTO = tryAlternateURLs(url);
+					}
+					validateTagResponseDTOs.add(validateTagResponseDTO);
+				} catch (Exception x) {
+					LOGGER.error("Exception: " + x.getCause());
+				}
+			});
+		}
+
+		executorService.shutdown();
 
 		try {
-			enableSSLSocket();
-			for (String siteURL : validateTagRequestDTO.getUrls()) {
-				ValidateTagResponseDTO validateTagResponseDTO = crawlURL(siteURL);
-				// If site not found try different options
-				if (validateTagResponseDTO.getResponseCode()
-						.equals(HttpResponseStatusCode.URL_NOT_ACTIVE.getResponseCode())) {
-					validateTagResponseDTO = tryAlternateURLs(siteURL);
-				}
-				validateTagResponseDTOs.add(validateTagResponseDTO);
-			}
-		} catch (Exception x) {
-			LOGGER.error("Exception: " + x.getCause());
+			executorService.awaitTermination(240, TimeUnit.SECONDS);
+		} catch (InterruptedException e) {
+			LOGGER.error("Exception Timeout occurred: " + e.getCause());
 		}
 
 		Instant finish = Instant.now();
-		float timeElapsed = (Duration.between(start, finish).toMillis()) / 1000 / 60;
-		LOGGER.info("Crawler finished....Took time (minutes) : " + timeElapsed);
+		double timeElapsed = (double) Duration.between(start, finish).toMillis() / 1000;
+		LOGGER.info("Crawler finished....Took time (seconds) : " + timeElapsed);
 
 		return validateTagResponseDTOs;
 
@@ -104,8 +120,7 @@ public class ValidateTagServiceImpl implements ValidateTagService {
 			// try http
 			validateTagResponseDTO = crawlURL(siteURL.replace("https://", "http://"));
 			// if http also fails then try removing or adding www
-			if (validateTagResponseDTO.getResponseCode()
-					.equals(HttpResponseStatusCode.URL_NOT_ACTIVE.getResponseCode())) {
+			if (validateTagResponseDTO.getResponseCode().equals(HttpResponseStatusCode.URL_NOT_ACTIVE.getResponseCode())) {
 				validateTagResponseDTO = siteURL.contains("://www.") ? crawlURL(url = siteURL.replace("://www.", "://"))
 						: crawlURL(url = siteURL.replace("://", "://www."));
 			}
@@ -113,8 +128,7 @@ public class ValidateTagServiceImpl implements ValidateTagService {
 			// try https
 			validateTagResponseDTO = crawlURL(siteURL.replace("http://", "https://"));
 			// if https also fails then try removing or adding www
-			if (validateTagResponseDTO.getResponseCode()
-					.equals(HttpResponseStatusCode.URL_NOT_ACTIVE.getResponseCode())) {
+			if (validateTagResponseDTO.getResponseCode().equals(HttpResponseStatusCode.URL_NOT_ACTIVE.getResponseCode())) {
 				validateTagResponseDTO = siteURL.contains("://www.") ? crawlURL(url = siteURL.replace("://www.", "://"))
 						: crawlURL(url = siteURL.replace("://", "://www."));
 			}
@@ -155,7 +169,7 @@ public class ValidateTagServiceImpl implements ValidateTagService {
 			List<GTMTagDTO> gtmTags = validateGTMTag(dom, validateTagResponseDTO);
 			validateTagResponseDTO.setGtmTagCount(gtmTags.size());
 			validateTagResponseDTO.setGtmTags(gtmTags);
-		}else {
+		} else {
 			validateTagResponseDTO.setOneTrustTagCount(0);
 			validateTagResponseDTO.setOneTrustTags(Collections.emptyList());
 			validateTagResponseDTO.setGtmTagCount(0);
@@ -166,8 +180,7 @@ public class ValidateTagServiceImpl implements ValidateTagService {
 
 	}
 
-	static List<OneTrustTagDTO> validateOneTrustTag(final Document dom,
-			final ValidateTagResponseDTO validateTagResponseDTO) {
+	static List<OneTrustTagDTO> validateOneTrustTag(final Document dom, final ValidateTagResponseDTO validateTagResponseDTO) {
 
 		// OT script: URL/N/A, OT Source Type: CDN/Direct, OT parent tag: head
 		List<OneTrustTagDTO> oneTrustTags = new ArrayList<OneTrustTagDTO>();
