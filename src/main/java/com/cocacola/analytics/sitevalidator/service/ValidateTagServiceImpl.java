@@ -145,7 +145,7 @@ public class ValidateTagServiceImpl implements ValidateTagService {
 		Integer responseCode = null;
 
 		try {
-			Response response = Jsoup.connect(siteURL).followRedirects(true).ignoreHttpErrors(true).execute();
+			Response response = Jsoup.connect(siteURL).followRedirects(true).ignoreHttpErrors(true).timeout(10000).execute();
 			responseCode = response.statusCode();
 		} catch (HttpStatusException x) {
 			responseCode = HttpResponseStatusCode.HTTP_NOT_FOUND.getResponseCode();
