@@ -20,6 +20,8 @@ import com.cocacola.analytics.sitevalidator.utility.Utility;
 
 public class SiteValidator {
 
+	private static final String JSON = "json";
+	private static final String DELIMITED = "delimited";
 	private static Logger LOGGER = LoggerFactory.getLogger(SiteValidator.class);
 
 	/**
@@ -29,12 +31,12 @@ public class SiteValidator {
 	 * @param args
 	 */
 	public static void main(String[] args) {
-		
+
 		String inputFilePath = args[0];
 		String outputFilePath = args[1];
 		String responseFormat = args[2];
-		String delimiter = args.length >=4 ? args[3] : null;
-		String singleURLCrawlTimeout = args.length >=5 ? args[4] : "0";
+		String delimiter = args.length >= 4 ? args[3] : null;
+		String singleURLCrawlTimeout = args.length >= 5 ? args[4] : "0";
 
 		String error = "Usage: "
 				+ "java -jar sitevalidator <input file path> <output file path> <response format> <optional - delimiter (*required when response format is delimited> <optional - site crawl timeout in seconds> \n"
@@ -47,25 +49,25 @@ public class SiteValidator {
 		}
 
 		if (inputFilePath == null || outputFilePath == null || (responseFormat == null)
-				|| (responseFormat != null && !("json".equals(responseFormat) || "delimited".equals(responseFormat)))) {
+				|| (responseFormat != null && !(JSON.equals(responseFormat) || DELIMITED.equals(responseFormat)))) {
 			LOGGER.error(error);
 			System.exit(-1);
 		}
-		
-		if (responseFormat != null && "delimited".equals(responseFormat) && delimiter == null){
+
+		if (responseFormat != null && DELIMITED.equals(responseFormat) && delimiter == null) {
 			LOGGER.error(error);
 			System.exit(-1);
 		}
-		
+
 		int timeout = 0;
 		try {
 			timeout = Integer.parseInt(singleURLCrawlTimeout);
-		} catch(NumberFormatException nfe) {
+		} catch (NumberFormatException nfe) {
 			LOGGER.error("Site timeout must be a number between 1 - 20");
 			LOGGER.error(error);
 			System.exit(-1);
 		}
-		
+
 		Path file = Paths.get(inputFilePath);
 		List<String> urls = new ArrayList<String>();
 		BufferedReader reader = null;
@@ -92,12 +94,16 @@ public class SiteValidator {
 		validateTagRequestDTO.setResponseFormat(responseFormat);
 		validateTagRequestDTO.setUrlDelimiter(delimiter);
 		validateTagRequestDTO.setSingleURLCrawlTimeout(timeout);
-		
+
 		List<ValidateTagResponseDTO> validateTagResponseDTOs = new ValidateTagServiceImpl()
 				.validateTagsFromInputString(validateTagRequestDTO);
-		String output = Utility.convertToDelimited(validateTagResponseDTOs, delimiter);
+		String output = null;
+		if (DELIMITED.equals(responseFormat)) {
+			output = Utility.convertToDelimited(validateTagResponseDTOs, delimiter);
+		} else if (JSON.equals(responseFormat)) {
+			output = Utility.convertToJSON(validateTagResponseDTOs);
+		}
 		writeToFile(output, outputFilePath);
-
 	}
 
 	private static void writeToFile(final String output, final String outputFilePath) {

@@ -7,6 +7,8 @@ import java.util.Map;
 import com.cocacola.analytics.sitevalidator.dto.GTMTagDTO;
 import com.cocacola.analytics.sitevalidator.dto.OneTrustTagDTO;
 import com.cocacola.analytics.sitevalidator.dto.ValidateTagResponseDTO;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 public class Utility {
 
@@ -20,6 +22,17 @@ public class Utility {
 		StringBuilder body = createBody(validateTagResponseDTOs, maxOneTrustTagOccurrence, maxGTMTagOccurrence, delimiter);
 
 		return header.append(body).toString();
+	}
+	
+	public static String convertToJSON(List<ValidateTagResponseDTO> validateTagResponseDTOs) {
+		ObjectMapper jsonMapper = new ObjectMapper();
+		String json = null;
+		try {
+			json = jsonMapper.writeValueAsString(validateTagResponseDTOs);
+		} catch (JsonProcessingException e) {
+			e.printStackTrace();
+		}
+		return json;
 	}
 
 	private static Map<String, Integer> getMaxOccurrences(List<ValidateTagResponseDTO> validateTagResponseDTOs) {
