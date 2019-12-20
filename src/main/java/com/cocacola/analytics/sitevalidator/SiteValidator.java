@@ -29,24 +29,43 @@ public class SiteValidator {
 	 * @param args
 	 */
 	public static void main(String[] args) {
+		
+		String inputFilePath = args[0];
+		String outputFilePath = args[1];
+		String responseFormat = args[2];
+		String delimiter = args.length >=4 ? args[3] : null;
+		String singleURLCrawlTimeout = args.length >=5 ? args[4] : "0";
 
-		String error = "Usage: " + "java -jar sitevalidator <input file path> <output file path> <response format> \n"
-				+ " Example 1: java -jar sitevalidator c:\\input\\siteurls.txt  c:\\output\\export.csv  csv \n"
+		String error = "Usage: "
+				+ "java -jar sitevalidator <input file path> <output file path> <response format> <optional - delimiter (*required when response format is delimited> <optional - site crawl timeout in seconds> \n"
+				+ " Example 1: java -jar sitevalidator c:\\input\\siteurls.txt  c:\\output\\export.csv  delimited , \n"
 				+ " Example 2: java -jar sitevalidator c:\\input\\siteurls.txt  c:\\output\\export.json json ";
 
 		if (args == null || args.length == 0) {
 			LOGGER.error(error);
+			System.exit(-1);
 		}
-
-		String inputFilePath = args[0];
-		String outputFilePath = args[1];
-		String responseFormat = args[2];
 
 		if (inputFilePath == null || outputFilePath == null || (responseFormat == null)
-				|| (responseFormat != null && !("json".equals(responseFormat) || "csv".equals(responseFormat)))) {
+				|| (responseFormat != null && !("json".equals(responseFormat) || "delimited".equals(responseFormat)))) {
 			LOGGER.error(error);
+			System.exit(-1);
 		}
-
+		
+		if (responseFormat != null && "delimited".equals(responseFormat) && delimiter == null){
+			LOGGER.error(error);
+			System.exit(-1);
+		}
+		
+		int timeout = 0;
+		try {
+			timeout = Integer.parseInt(singleURLCrawlTimeout);
+		} catch(NumberFormatException nfe) {
+			LOGGER.error("Site timeout must be a number between 1 - 20");
+			LOGGER.error(error);
+			System.exit(-1);
+		}
+		
 		Path file = Paths.get(inputFilePath);
 		List<String> urls = new ArrayList<String>();
 		BufferedReader reader = null;
@@ -64,23 +83,27 @@ public class SiteValidator {
 				reader.close();
 			} catch (IOException e) {
 				LOGGER.error("Error occurred: " + e.toString());
+				System.exit(-1);
 			}
 		}
 
 		ValidateTagRequestDTO validateTagRequestDTO = new ValidateTagRequestDTO();
 		validateTagRequestDTO.setUrls(urls);
 		validateTagRequestDTO.setResponseFormat(responseFormat);
+		validateTagRequestDTO.setUrlDelimiter(delimiter);
+		validateTagRequestDTO.setSingleURLCrawlTimeout(timeout);
+		
 		List<ValidateTagResponseDTO> validateTagResponseDTOs = new ValidateTagServiceImpl()
 				.validateTagsFromInputString(validateTagRequestDTO);
-		String csv = Utility.convertToCSV(validateTagResponseDTOs);
-		writeToFile(csv, outputFilePath);
+		String output = Utility.convertToDelimited(validateTagResponseDTOs, delimiter);
+		writeToFile(output, outputFilePath);
 
 	}
 
 	private static void writeToFile(final String output, final String outputFilePath) {
 		try {
 			String filePath = String.format(outputFilePath);
-			System.out.println("Writing to a file: " + filePath);
+			System.out.println("Success - Export file created: " + filePath);
 			File export = new File(filePath);
 			export.createNewFile();
 			FileOutputStream fileOutputStream = new FileOutputStream(export);

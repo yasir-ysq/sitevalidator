@@ -1,6 +1,6 @@
 {
 	"info": {
-		"_postman_id": "04ee64ab-9a4b-4e91-a7c5-784563bb583f",
+		"_postman_id": "14c74e13-8860-49ab-b9cc-b442253ebd89",
 		"name": "sitevalidator",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
@@ -52,7 +52,7 @@
 					}
 				},
 				"url": {
-					"raw": "http://localhost:8080/sitevalidator/api/validatetag?urls=https://www.llbean.com,https://www.gap.com&delimiter=,&responseFormat=json",
+					"raw": "http://localhost:8080/sitevalidator/api/validatetag?urls=https://www.llbean.com&delimiter=,&responseFormat=json",
 					"protocol": "http",
 					"host": [
 						"localhost"
@@ -66,7 +66,7 @@
 					"query": [
 						{
 							"key": "urls",
-							"value": "https://www.llbean.com,https://www.gap.com"
+							"value": "https://www.llbean.com"
 						},
 						{
 							"key": "delimiter",
@@ -106,7 +106,7 @@
 					}
 				},
 				"url": {
-					"raw": "http://localhost:8080/sitevalidator/api/validatetag?urls=https://www.coca-cola.com, https://coca-cola.by,https://www.coca-cola.bg, https://www.coca-cola.gr,https://www.cocacola.be/cocacolalight/nl/home,https://www.coca-cola.ee/sprite/et/home,https://www.coke.hu/kinley/hu/home&delimiter=,&responseFormat=json",
+					"raw": "http://localhost:8080/sitevalidator/api/validatetag?urls=https://www.coca-cola.com, https://coca-cola.by,https://www.coca-cola.bg, https://www.coca-cola.gr,https://www.cocacola.be/cocacolalight/nl/home,https://www.coca-cola.ee/sprite/et/home,https://www.coke.hu/kinley/hu/home&delimiter=,&responseFormat=csv",
 					"protocol": "http",
 					"host": [
 						"localhost"
@@ -128,7 +128,7 @@
 						},
 						{
 							"key": "responseFormat",
-							"value": "json"
+							"value": "csv"
 						}
 					]
 				}
@@ -136,20 +136,31 @@
 			"response": []
 		},
 		{
-			"name": "file",
+			"name": "file json",
 			"request": {
 				"method": "POST",
-				"header": [
-					{
-						"key": "Content-Type",
-						"name": "Content-Type",
-						"value": "application/json",
-						"type": "text"
-					}
-				],
+				"header": [],
 				"body": {
-					"mode": "raw",
-					"raw": "{\n    \n    \"siteURLs\": \"\",\n    \"siteURLDelimiter\": \",\",\n    \"responseFormat\": \"csv\"\n}",
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "file",
+							"contentType": "",
+							"type": "file",
+							"src": "/E:/Docs/Coca-Cola/sites - small.txt"
+						},
+						{
+							"key": "responseFormat",
+							"value": "json",
+							"type": "text"
+						},
+						{
+							"key": "downloadFile",
+							"value": "true",
+							"type": "text",
+							"disabled": true
+						}
+					],
 					"options": {
 						"raw": {
 							"language": "json"
@@ -174,20 +185,35 @@
 			"response": []
 		},
 		{
-			"name": "default",
+			"name": "file delimited csv",
 			"request": {
 				"method": "POST",
-				"header": [
-					{
-						"key": "Content-Type",
-						"name": "Content-Type",
-						"value": "application/json",
-						"type": "text"
-					}
-				],
+				"header": [],
 				"body": {
-					"mode": "raw",
-					"raw": "{\n    \"urls\": [ \"https://www.coca-cola.com\", \"https://coca-cola.by\", \"https://www.coca-cola.bg\", \"https://www.coca-cola.gr\" ],\n    \"responseFormat\": \"json\"\n}",
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "file",
+							"contentType": "",
+							"type": "file",
+							"src": "/E:/Docs/Coca-Cola/sites - small.txt"
+						},
+						{
+							"key": "responseFormat",
+							"value": "delimited",
+							"type": "text"
+						},
+						{
+							"key": "downloadFile",
+							"value": "true",
+							"type": "text"
+						},
+						{
+							"key": "delimeter",
+							"value": ",",
+							"type": "text"
+						}
+					],
 					"options": {
 						"raw": {
 							"language": "json"
@@ -195,7 +221,7 @@
 					}
 				},
 				"url": {
-					"raw": "http://localhost:8080/sitevalidator/api/validatetag/",
+					"raw": "http://localhost:8080/sitevalidator/api/validatetag/file",
 					"protocol": "http",
 					"host": [
 						"localhost"
@@ -205,7 +231,60 @@
 						"sitevalidator",
 						"api",
 						"validatetag",
-						""
+						"file"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "file delimited |",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "file",
+							"contentType": "",
+							"type": "file",
+							"src": "/E:/Docs/Coca-Cola/sites - small.txt"
+						},
+						{
+							"key": "responseFormat",
+							"value": "delimited",
+							"type": "text"
+						},
+						{
+							"key": "downloadFile",
+							"value": "true",
+							"type": "text"
+						},
+						{
+							"key": "delimeter",
+							"value": "|",
+							"type": "text"
+						}
+					],
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/sitevalidator/api/validatetag/file",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"sitevalidator",
+						"api",
+						"validatetag",
+						"file"
 					]
 				}
 			},

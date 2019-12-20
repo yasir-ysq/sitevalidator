@@ -1,5 +1,6 @@
 package com.cocacola.analytics.sitevalidator.form;
 
+import javax.ws.rs.DefaultValue;
 import javax.ws.rs.FormParam;
 import javax.ws.rs.core.MediaType;
 
@@ -17,6 +18,10 @@ public class FileUploadForm {
 	private String responseFormat;
 	@FormParam("downloadFile")
 	private Boolean downloadFile;
+	@FormParam("delimeter")
+	private String delimeter;
+	@FormParam("singleURLCrawlTimeout")
+	private Integer singleURLCrawlTimeout;
 
 	public byte[] getFileData() {
 		return fileData;
@@ -42,4 +47,19 @@ public class FileUploadForm {
 		this.downloadFile = downloadFile;
 	}
 
+	public String getDelimeter() {
+		return delimeter;
+	}
+
+	public void setDelimeter(String delimeter) {
+		this.delimeter = delimeter;
+	}
+
+	public Integer getSingleURLCrawlTimeout() {
+		return singleURLCrawlTimeout;
+	}
+
+	public void setSingleURLCrawlTimeout(Integer singleURLCrawlTimeout) {
+		this.singleURLCrawlTimeout = singleURLCrawlTimeout;
+	}
 }

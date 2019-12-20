@@ -12,6 +12,7 @@ public class ValidateTagRequestDTO implements Serializable {
 	private String urlDelimiter;
 	private List<String> urls;
 	private String responseFormat;
+	private Integer singleURLCrawlTimeout;
 
 	public File getUrlFile() {
 		return urlFile;
@@ -51,5 +52,13 @@ public class ValidateTagRequestDTO implements Serializable {
 
 	public void setResponseFormat(String responseFormat) {
 		this.responseFormat = responseFormat;
+	}
+
+	public Integer getSingleURLCrawlTimeout() {
+		return singleURLCrawlTimeout;
+	}
+
+	public void setSingleURLCrawlTimeout(Integer singleURLCrawlTimeout) {
+		this.singleURLCrawlTimeout = singleURLCrawlTimeout;
 	}
 }

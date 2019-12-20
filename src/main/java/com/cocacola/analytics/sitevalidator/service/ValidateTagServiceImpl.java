@@ -64,11 +64,6 @@ public class ValidateTagServiceImpl implements ValidateTagService {
 		return response;
 	}
 
-	public File validateTagsFromFile(final ValidateTagRequestDTO validateTagRequestDTO) {
-		List<ValidateTagResponseDTO> response = validateTags(validateTagRequestDTO);
-		return null;
-	}
-
 	private List<ValidateTagResponseDTO> validateTags(ValidateTagRequestDTO validateTagRequestDTO) {
 
 		Instant start = Instant.now();
@@ -84,10 +79,10 @@ public class ValidateTagServiceImpl implements ValidateTagService {
 			executorService.submit(() -> {
 				try {
 					enableSSLSocket();
-					ValidateTagResponseDTO validateTagResponseDTO = crawlURL(url);
+					ValidateTagResponseDTO validateTagResponseDTO = crawlURL(url, validateTagRequestDTO.getSingleURLCrawlTimeout());
 					// If site not found try different options
 					if (validateTagResponseDTO.getResponseCode().equals(HttpResponseStatusCode.URL_NOT_ACTIVE.getResponseCode())) {
-						validateTagResponseDTO = tryAlternateURLs(url);
+						validateTagResponseDTO = tryAlternateURLs(url, validateTagRequestDTO.getSingleURLCrawlTimeout());
 					}
 					validateTagResponseDTOs.add(validateTagResponseDTO);
 				} catch (Exception x) {
@@ -112,25 +107,25 @@ public class ValidateTagServiceImpl implements ValidateTagService {
 
 	}
 
-	private static ValidateTagResponseDTO tryAlternateURLs(String siteURL) throws IOException {
+	private static ValidateTagResponseDTO tryAlternateURLs(String siteURL, final Integer timeout) throws IOException {
 
 		ValidateTagResponseDTO validateTagResponseDTO = new ValidateTagResponseDTO();
 		String url = null;
 		if (siteURL.startsWith("https://")) {
 			// try http
-			validateTagResponseDTO = crawlURL(siteURL.replace("https://", "http://"));
+			validateTagResponseDTO = crawlURL(siteURL.replace("https://", "http://"), timeout);
 			// if http also fails then try removing or adding www
 			if (validateTagResponseDTO.getResponseCode().equals(HttpResponseStatusCode.URL_NOT_ACTIVE.getResponseCode())) {
-				validateTagResponseDTO = siteURL.contains("://www.") ? crawlURL(url = siteURL.replace("://www.", "://"))
-						: crawlURL(url = siteURL.replace("://", "://www."));
+				validateTagResponseDTO = siteURL.contains("://www.") ? crawlURL(url = siteURL.replace("://www.", "://"), timeout)
+						: crawlURL(url = siteURL.replace("://", "://www."), timeout);
 			}
 		} else if (siteURL.startsWith("http://")) {
 			// try https
-			validateTagResponseDTO = crawlURL(siteURL.replace("http://", "https://"));
+			validateTagResponseDTO = crawlURL(siteURL.replace("http://", "https://"), timeout);
 			// if https also fails then try removing or adding www
 			if (validateTagResponseDTO.getResponseCode().equals(HttpResponseStatusCode.URL_NOT_ACTIVE.getResponseCode())) {
-				validateTagResponseDTO = siteURL.contains("://www.") ? crawlURL(url = siteURL.replace("://www.", "://"))
-						: crawlURL(url = siteURL.replace("://", "://www."));
+				validateTagResponseDTO = siteURL.contains("://www.") ? crawlURL(url = siteURL.replace("://www.", "://"), timeout)
+						: crawlURL(url = siteURL.replace("://", "://www."), timeout);
 			}
 		}
 
@@ -138,14 +133,15 @@ public class ValidateTagServiceImpl implements ValidateTagService {
 		return validateTagResponseDTO;
 	}
 
-	private static ValidateTagResponseDTO crawlURL(String siteURL) throws IOException {
+	private static ValidateTagResponseDTO crawlURL(final String siteURL, final Integer timeout) throws IOException {
 
 		ValidateTagResponseDTO validateTagResponseDTO = new ValidateTagResponseDTO();
 		validateTagResponseDTO.setUrl(siteURL);
 		Integer responseCode = null;
+		final Integer siteTimeout = (timeout == null || timeout.intValue() == 0) ? 6 : timeout;
 
 		try {
-			Response response = Jsoup.connect(siteURL).followRedirects(true).ignoreHttpErrors(true).timeout(10000).execute();
+			Response response = Jsoup.connect(siteURL).followRedirects(true).ignoreHttpErrors(true).timeout(siteTimeout * 1000).execute();
 			responseCode = response.statusCode();
 		} catch (HttpStatusException x) {
 			responseCode = HttpResponseStatusCode.HTTP_NOT_FOUND.getResponseCode();

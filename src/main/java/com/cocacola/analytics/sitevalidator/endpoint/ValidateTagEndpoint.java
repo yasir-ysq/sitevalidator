@@ -79,15 +79,19 @@ public class ValidateTagEndpoint {
 
 		ValidateTagRequestDTO validateTagRequestDTO = new ValidateTagRequestDTO();
 		validateTagRequestDTO.setUrls(urls);
+		validateTagRequestDTO.setSingleURLCrawlTimeout(form.getSingleURLCrawlTimeout());
+		
 		List<ValidateTagResponseDTO> validateTagResponseDTOs = validateTagService.validateTagsFromInputString(validateTagRequestDTO);
 		
 		if (form.getDownloadFile()!=null && form.getDownloadFile()) {
 
 			ResponseBuilder responseBuilder = null;
-			// convert response into csv
-			if(form.getResponseFormat() != null && "csv".equals(form.getResponseFormat())) {
-				String csv = Utility.convertToCSV(validateTagResponseDTOs);
-				responseBuilder = Response.ok(csv);
+			// convert response into delimited file
+			if(form.getResponseFormat() != null && "delimited".equals(form.getResponseFormat())) {
+				validateTagRequestDTO.setResponseFormat(form.getResponseFormat());
+				validateTagRequestDTO.setUrlDelimiter(form.getDelimeter());
+				String output = Utility.convertToDelimited(validateTagResponseDTOs, form.getDelimeter());
+				responseBuilder = Response.ok(output);
 				responseBuilder.header(HttpHeaders.CONTENT_DISPOSITION, "attachment;filename=\"export.csv\"");
 			}else {
 				responseBuilder = Response.ok(validateTagResponseDTOs);
