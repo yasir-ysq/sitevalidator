@@ -41,6 +41,8 @@ import com.cocacola.analytics.sitevalidator.enums.HttpResponseStatusCode;
 @Stateless
 public class ValidateTagServiceImpl implements ValidateTagService {
 
+	private static final int DEFAULT_TIMEOUT_SECONDS = 8;
+
 	private static Logger LOGGER = LoggerFactory.getLogger(ValidateTagServiceImpl.class);
 
 	static String INPUT_FILE_PATH = "src/main/resources/sites.txt";
@@ -138,7 +140,7 @@ public class ValidateTagServiceImpl implements ValidateTagService {
 		ValidateTagResponseDTO validateTagResponseDTO = new ValidateTagResponseDTO();
 		validateTagResponseDTO.setUrl(siteURL);
 		Integer responseCode = null;
-		final Integer siteTimeout = (timeout == null || timeout.intValue() == 0) ? 6 : timeout;
+		final Integer siteTimeout = (timeout == null || timeout.intValue() == 0) ? DEFAULT_TIMEOUT_SECONDS : timeout;
 
 		try {
 			Response response = Jsoup.connect(siteURL).followRedirects(true).ignoreHttpErrors(true).timeout(siteTimeout * 1000).execute();

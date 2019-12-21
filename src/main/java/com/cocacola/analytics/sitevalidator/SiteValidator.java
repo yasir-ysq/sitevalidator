@@ -35,9 +35,16 @@ public class SiteValidator {
 		String inputFilePath = args[0];
 		String outputFilePath = args[1];
 		String responseFormat = args[2];
-		String delimiter = args.length >= 4 ? args[3] : null;
-		String singleURLCrawlTimeout = args.length >= 5 ? args[4] : "0";
-
+		String delimiter = null;
+		String singleURLCrawlTimeout = null;
+		
+		if (DELIMITED.equalsIgnoreCase(responseFormat)) {
+			delimiter = args.length >= 4 ? args[3] : null;
+			singleURLCrawlTimeout = args.length >= 5 ? args[4] : "0";
+		}else if(JSON.equalsIgnoreCase(responseFormat)) {
+			singleURLCrawlTimeout = args.length >= 4 ? args[3] : "0";
+		}
+		
 		String error = "Usage: "
 				+ "java -jar sitevalidator <input file path> <output file path> <response format> <optional - delimiter (*required when response format is delimited> <optional - site crawl timeout in seconds> \n"
 				+ " Example 1: java -jar sitevalidator c:\\input\\siteurls.txt  c:\\output\\export.csv  delimited , \n"
@@ -49,12 +56,12 @@ public class SiteValidator {
 		}
 
 		if (inputFilePath == null || outputFilePath == null || (responseFormat == null)
-				|| (responseFormat != null && !(JSON.equals(responseFormat) || DELIMITED.equals(responseFormat)))) {
+				|| (responseFormat != null && !(JSON.equalsIgnoreCase(responseFormat) || DELIMITED.equalsIgnoreCase(responseFormat)))) {
 			LOGGER.error(error);
 			System.exit(-1);
 		}
 
-		if (responseFormat != null && DELIMITED.equals(responseFormat) && delimiter == null) {
+		if (responseFormat != null && DELIMITED.equalsIgnoreCase(responseFormat) && delimiter == null) {
 			LOGGER.error(error);
 			System.exit(-1);
 		}
@@ -95,12 +102,11 @@ public class SiteValidator {
 		validateTagRequestDTO.setUrlDelimiter(delimiter);
 		validateTagRequestDTO.setSingleURLCrawlTimeout(timeout);
 
-		List<ValidateTagResponseDTO> validateTagResponseDTOs = new ValidateTagServiceImpl()
-				.validateTagsFromInputString(validateTagRequestDTO);
+		List<ValidateTagResponseDTO> validateTagResponseDTOs = new ValidateTagServiceImpl().validateTagsFromInputString(validateTagRequestDTO);
 		String output = null;
-		if (DELIMITED.equals(responseFormat)) {
+		if (DELIMITED.equalsIgnoreCase(responseFormat)) {
 			output = Utility.convertToDelimited(validateTagResponseDTOs, delimiter);
-		} else if (JSON.equals(responseFormat)) {
+		} else if (JSON.equalsIgnoreCase(responseFormat)) {
 			output = Utility.convertToJSON(validateTagResponseDTOs);
 		}
 		writeToFile(output, outputFilePath);

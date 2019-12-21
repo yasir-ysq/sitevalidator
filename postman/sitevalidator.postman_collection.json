@@ -28,7 +28,7 @@
 			"response": []
 		},
 		{
-			"name": "default",
+			"name": "default json",
 			"protocolProfileBehavior": {
 				"disableBodyPruning": true
 			},
@@ -52,7 +52,7 @@
 					}
 				},
 				"url": {
-					"raw": "http://localhost:8080/sitevalidator/api/validatetag?urls=https://www.llbean.com&delimiter=,&responseFormat=json",
+					"raw": "http://localhost:8080/sitevalidator/api/validatetag?urls=https://coca-cola.by,http://www.fuzetea.bg",
 					"protocol": "http",
 					"host": [
 						"localhost"
@@ -66,69 +66,7 @@
 					"query": [
 						{
 							"key": "urls",
-							"value": "https://www.llbean.com"
-						},
-						{
-							"key": "delimiter",
-							"value": ","
-						},
-						{
-							"key": "responseFormat",
-							"value": "json"
-						}
-					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "default 2",
-			"protocolProfileBehavior": {
-				"disableBodyPruning": true
-			},
-			"request": {
-				"method": "GET",
-				"header": [
-					{
-						"key": "Content-Type",
-						"name": "Content-Type",
-						"type": "text",
-						"value": "application/json"
-					}
-				],
-				"body": {
-					"mode": "raw",
-					"raw": "",
-					"options": {
-						"raw": {
-							"language": "json"
-						}
-					}
-				},
-				"url": {
-					"raw": "http://localhost:8080/sitevalidator/api/validatetag?urls=https://www.coca-cola.com, https://coca-cola.by,https://www.coca-cola.bg, https://www.coca-cola.gr,https://www.cocacola.be/cocacolalight/nl/home,https://www.coca-cola.ee/sprite/et/home,https://www.coke.hu/kinley/hu/home&delimiter=,&responseFormat=csv",
-					"protocol": "http",
-					"host": [
-						"localhost"
-					],
-					"port": "8080",
-					"path": [
-						"sitevalidator",
-						"api",
-						"validatetag"
-					],
-					"query": [
-						{
-							"key": "urls",
-							"value": "https://www.coca-cola.com, https://coca-cola.by,https://www.coca-cola.bg, https://www.coca-cola.gr,https://www.cocacola.be/cocacolalight/nl/home,https://www.coca-cola.ee/sprite/et/home,https://www.coke.hu/kinley/hu/home"
-						},
-						{
-							"key": "delimiter",
-							"value": ","
-						},
-						{
-							"key": "responseFormat",
-							"value": "csv"
+							"value": "https://coca-cola.by,http://www.fuzetea.bg"
 						}
 					]
 				}

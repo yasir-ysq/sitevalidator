@@ -39,6 +39,7 @@ import com.cocacola.analytics.sitevalidator.utility.Utility;
 @Produces(MediaType.APPLICATION_JSON)
 public class ValidateTagEndpoint {
 
+	private static final String DELIMITED = "delimited";
 	private static Logger LOGGER = LoggerFactory.getLogger(ValidateTagEndpoint.class);
 	@EJB
 	private ValidateTagService validateTagService;
@@ -50,13 +51,10 @@ public class ValidateTagEndpoint {
 	}
 
 	@GET
-	public Response validateTags(final @NotNull @QueryParam("urls") String urls, final @NotNull @QueryParam("delimiter") String delimiter,
-			final @NotNull @QueryParam("responseFormat") String responseFormat) {
+	public Response validateTags(final @NotNull @QueryParam("urls") String urls) {
 
 		ValidateTagRequestDTO validateTagRequestDTO = new ValidateTagRequestDTO();
 		validateTagRequestDTO.setRawURLs(urls);
-		validateTagRequestDTO.setUrlDelimiter(delimiter);
-		validateTagRequestDTO.setResponseFormat(responseFormat);
 
 		List<ValidateTagResponseDTO> validateTagResponseDTOs = validateTagService.validateTagsFromInputString(validateTagRequestDTO);
 
@@ -87,7 +85,7 @@ public class ValidateTagEndpoint {
 
 			ResponseBuilder responseBuilder = null;
 			// convert response into delimited file
-			if(form.getResponseFormat() != null && "delimited".equals(form.getResponseFormat())) {
+			if(form.getResponseFormat() != null && DELIMITED.equalsIgnoreCase(form.getResponseFormat())) {
 				validateTagRequestDTO.setResponseFormat(form.getResponseFormat());
 				validateTagRequestDTO.setUrlDelimiter(form.getDelimeter());
 				String output = Utility.convertToDelimited(validateTagResponseDTOs, form.getDelimeter());
