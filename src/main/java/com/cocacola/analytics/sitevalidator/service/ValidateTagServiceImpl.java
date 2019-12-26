@@ -2,6 +2,7 @@ package com.cocacola.analytics.sitevalidator.service;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
 import java.security.KeyManagementException;
 import java.security.NoSuchAlgorithmException;
@@ -37,6 +38,7 @@ import com.cocacola.analytics.sitevalidator.dto.OneTrustTagDTO;
 import com.cocacola.analytics.sitevalidator.dto.ValidateTagRequestDTO;
 import com.cocacola.analytics.sitevalidator.dto.ValidateTagResponseDTO;
 import com.cocacola.analytics.sitevalidator.enums.HttpResponseStatusCode;
+import com.sun.mail.util.SocketConnectException;
 
 @Stateless
 public class ValidateTagServiceImpl implements ValidateTagService {
@@ -151,9 +153,8 @@ public class ValidateTagServiceImpl implements ValidateTagService {
 			responseCode = HttpResponseStatusCode.URL_NOT_ACTIVE.getResponseCode();
 		} catch (SSLHandshakeException x) {
 			responseCode = HttpResponseStatusCode.CERTIFICATE_NOT_VALID.getResponseCode();
-		} catch (Exception x) {
-			responseCode = HttpResponseStatusCode.ERROR.getResponseCode();
-			// responseCode = siteURL + ", Error: " + x.getMessage();
+		} catch (SocketTimeoutException x) {
+			responseCode = HttpResponseStatusCode.TIMEOUT.getResponseCode();
 		}
 
 		validateTagResponseDTO.setResponseCode(responseCode);

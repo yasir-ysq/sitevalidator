@@ -18,7 +18,6 @@ import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.Produces;
 import javax.ws.rs.QueryParam;
-import javax.ws.rs.core.Application;
 import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -47,7 +46,7 @@ public class ValidateTagEndpoint {
 	@GET
 	@Path("/ping")
 	public Response ping() {
-		return Response.ok().entity("Ping Endpoint is online").build();
+		return Response.ok().entity("Side Validator is up. (@GET Ping response)").build();
 	}
 
 	@GET
@@ -78,27 +77,27 @@ public class ValidateTagEndpoint {
 		ValidateTagRequestDTO validateTagRequestDTO = new ValidateTagRequestDTO();
 		validateTagRequestDTO.setUrls(urls);
 		validateTagRequestDTO.setSingleURLCrawlTimeout(form.getSingleURLCrawlTimeout());
-		
+
 		List<ValidateTagResponseDTO> validateTagResponseDTOs = validateTagService.validateTagsFromInputString(validateTagRequestDTO);
-		
-		if (form.getDownloadFile()!=null && form.getDownloadFile()) {
+
+		if (form.getDownloadFile() != null && form.getDownloadFile()) {
 
 			ResponseBuilder responseBuilder = null;
 			// convert response into delimited file
-			if(form.getResponseFormat() != null && DELIMITED.equalsIgnoreCase(form.getResponseFormat())) {
+			if (form.getResponseFormat() != null && DELIMITED.equalsIgnoreCase(form.getResponseFormat())) {
 				validateTagRequestDTO.setResponseFormat(form.getResponseFormat());
 				validateTagRequestDTO.setUrlDelimiter(form.getDelimeter());
 				String output = Utility.convertToDelimited(validateTagResponseDTOs, form.getDelimeter());
 				responseBuilder = Response.ok(output);
 				responseBuilder.header(HttpHeaders.CONTENT_DISPOSITION, "attachment;filename=\"export.csv\"");
-			}else {
+			} else {
 				responseBuilder = Response.ok(validateTagResponseDTOs);
 				responseBuilder.header(HttpHeaders.CONTENT_DISPOSITION, "attachment;filename=\"export.json\"");
 			}
-			
+
 			return responseBuilder.build();
 		}
-		
+
 		return Response.ok().entity(validateTagResponseDTOs).build();
 	}
 
